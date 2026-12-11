@@ -1,0 +1,13 @@
+A scan that fails open is a green light with a footnote. If npm audit times out, or OSV never answers, the honest result is that you do not know. Treating that as clean is how a vulnerable lockfile gets pushed.
+
+[dep-guard](/projects/dep-guard) is the CLI I published for that decision. It reads `package-lock.json`, asks npm audit and OSV about the tree that is already locked, and compares the findings with a severity policy. It does not install packages. A scan does not rewrite the lockfile.
+
+The two providers run independently. If either one fails, the scan is incomplete. Incomplete is not a pass. The pre-push hook rejects the push for a policy failure and for a scan that could not finish.
+
+`fix` is a different command. It updates direct dependencies that fail the policy, and it leaves transitive packages and unusual version ranges alone. The hook never runs it. Blocking a push and rewriting a project are not the same job.
+
+```bash
+npx dep-guard scan --fail-on high
+```
+
+The package is [@parsajaafarii/dep-guard](https://www.npmjs.com/package/@parsajaafarii/dep-guard).
